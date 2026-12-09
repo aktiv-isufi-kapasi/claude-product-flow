@@ -40,7 +40,7 @@ Names follow `aktiv-<area>-<skill>`; the areas are listed in the README's "Skill
 | Finish | `/aktiv-project-doc` | Update the module context file to current state only |
 | Finish | `/aktiv-git-commit` | Structured, functional commit message (Current Behaviour / Expected Behaviour) with module versions from `__manifest__.py` |
 | Release | `/aktiv-git-release` | Release only one task's / user story's commits from dev to a target: release branch + cherry-pick -x; staging `--no-ff` merge; production squashes to one commit, rebases onto latest production and fast-forwards (no merge commit); verifies task files match dev; never pushes |
-| Finish | `/aktiv-pms-timesheet` | Timesheet entries for a day from git commits and every Claude Code session on the machine, grouped by project (with path) and feature |
+| Finish | `/aktiv-pms-timesheet` | Timesheet entries for a day from every Claude Code session, commits in every repo, browser history, the day's files and dated terminal connections (SSH, VPN; host and time only), grouped by project (with path) and feature; asks when there is no evidence |
 | Client | `/aktiv-client-query` | Draft a client-facing message for the information or decisions we need |
 | Client | `/aktiv-client-mom` | Customer-ready Minutes of Meeting .docx in the Aktiv template from call notes or a transcript, built by the bundled `scripts/build_mom.py`; unclear items become `[TBC]`, listed in chat |
 

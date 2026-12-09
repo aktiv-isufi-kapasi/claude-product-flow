@@ -554,20 +554,23 @@ Other dev commits touching these files (not included):
 
 #### /aktiv-pms-timesheet
 
-Turns a day's work into timesheet entries: one per feature, grouped by project with its path, written for a reviewer. It looks at every Claude Code session on your machine, not just the current one.
+Turns a day's work into timesheet entries: one per feature, grouped by project with its path, written for a reviewer. It looks at every Claude Code session on your machine, your commits in every repository, your browser history and the files you saved that day.
 
 **Use it:** at the end of the day, or later for a past day.
 
-**How to call it:** `/aktiv-pms-timesheet`, `/aktiv-pms-timesheet today`, `/aktiv-pms-timesheet yesterday`, `/aktiv-pms-timesheet 13th october`, `/aktiv-pms-timesheet 20th November, also check web chat`.
+**How to call it:** `/aktiv-pms-timesheet`, `/aktiv-pms-timesheet today`, `/aktiv-pms-timesheet yesterday`, `/aktiv-pms-timesheet 13th october`, `/aktiv-pms-timesheet 20th November`. Web chats and browser history are always included.
 
 **What happens:**
-1. It reads every Claude Code session on this machine, in every project, for that day, to find which projects you worked on. If a project sits on a drive that isn't mounted, it asks you to mount it.
-2. It reads your commits for that day in each of those repositories, across all branches, and uses the task ID and name from the commit footers.
-3. It adds work from the sessions that has no commit, such as testing, investigation, releases or data loading. It never invents work.
-4. Add `also check web chat` and it also matches claude.ai and ChatGPT chat titles from your browser history to the projects.
-5. It groups entries by project, then several commits for one feature into one entry, built from the commit's Expected Behaviour. Say `only for <project>` to limit it.
-6. If you paste a screenshot of what you have already logged, it produces only the missing entries.
-7. It shows the entries with commit IDs and a `Path:` line, so you can check them and see which project each belongs to, and offers to save `~/Desktop/timesheet_<YYYY-MM-DD>.txt` as plain text without commit IDs.
+1. It checks your project drives are mounted (e.g. the backup drive) and asks you to mount any that aren't.
+2. It reads every Claude Code session on this machine, in every project, for that day.
+3. It reads the day's browser history (Chrome, Brave, Chromium, Firefox) for work signals: tasks opened or created in the project management system, Odoo.sh, client instances, calendar edits, and claude.ai and ChatGPT chat titles. Personal browsing is ignored and never listed.
+4. It checks files you saved that day (Desktop, Downloads, Documents, Screenshots), such as screen recordings or exported documents.
+5. If your terminal history has timestamps, it lists the day's connections to other machines (SSH, file copies, remote databases, VPN) by time and host name only, never the full command, since history can hold passwords. To turn timestamps on, add `export HISTTIMEFORMAT='%F %T '` to `~/.bashrc` (and raise `HISTSIZE` / `HISTFILESIZE`, e.g. to 50000, to keep months of history). It only works for days after the change.
+6. It reads your commits for that day in every git repository under your home folder and on mounted drives, across all branches, and uses the task ID and name from the commit footers. Work with no commit (testing, investigation, releases, data loading) is added too. It never invents work.
+7. If there are no sessions or commits that day, it shows what it found as a time / activity / project table and asks you what the work was.
+8. It groups entries by project, then several commits for one feature into one entry, built from the commit's Expected Behaviour. Say `only for <project>` to limit it.
+9. If you paste a screenshot of what you have already logged, it produces only the missing entries.
+10. It shows the entries with commit IDs and a `Path:` line, so you can check them and see which project each belongs to, and offers to save `~/Desktop/timesheet_<YYYY-MM-DD>.txt` as plain text without commit IDs.
 
 **Example (saved file):**
 ```
