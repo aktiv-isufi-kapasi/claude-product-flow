@@ -1,12 +1,13 @@
 # claude-product-flow
 
-Claude Code skills for the Aktiv team working on Odoo projects. Each skill is a slash command (`/aktiv-project-start`, `/aktiv-project-dev`, `/aktiv-git-commit` ...) that walks Claude through one part of the job in the same way for everyone on the team.
+Agent skills for the Aktiv team working on Odoo projects. Each skill (`/aktiv-project-start`, `/aktiv-project-dev`, `/aktiv-git-commit` ...) walks the AI agent through one part of the job in the same way for everyone on the team. They are built and tested in Claude Code, and use the open `SKILL.md` format that Codex and Cursor also read (see [Other agents](#other-agents)).
 
 This README is the user manual: how to install, the ideas the skills share, and a page per skill with what it asks, an example and what you get back.
 
 ## Contents
 
 - [Install](#install)
+  - [Other agents](#other-agents)
 - [Quick start](#quick-start)
 - [Concepts](#concepts)
 - [Which skill when](#which-skill-when)
@@ -30,7 +31,7 @@ git clone https://github.com/aktiv-isufi-kapasi/claude-product-flow ~/.claude/cl
 cd ~/.claude/claude-product-flow && ./install.sh
 ```
 
-Restart Claude Code. Type `/aktiv` in Claude Code to see the skills.
+Restart Claude Code. Type `/aktiv` in Claude Code to see the skills. If Codex is installed (`~/.codex` exists), the skills are linked there too.
 
 Some skills build Word and Excel files (`/aktiv-project-user-story`, `/aktiv-project-scope-analysis`). They need a Python with `python-docx`, `openpyxl` and `Pillow`, which an Odoo virtualenv usually has.
 
@@ -40,12 +41,25 @@ Some skills build Word and Excel files (`/aktiv-project-user-story`, `/aktiv-pro
 cd ~/.claude/claude-product-flow && git pull
 ```
 
-A post-merge hook re-runs the install after every pull: new skills are added, and links for renamed or deleted skills are removed. Restart Claude Code if a skill was added.
+A post-merge hook re-runs the install after every pull: new skills are added, and links for renamed or deleted skills are removed. Restart your agent if a skill was added.
+
+### Other agents
+
+The skills are plain `SKILL.md` folders in the open Agent Skills format, so other agents can use them:
+
+| Agent | How to install | How to run a skill |
+|---|---|---|
+| Claude Code | `./install.sh` (links into `~/.claude/skills`) | `/aktiv-git-commit` |
+| Codex (CLI or IDE) | `./install.sh` links into `~/.codex/skills` when Codex is installed. Install Codex first, or re-run `./install.sh` after. | `$aktiv-git-commit`, or pick it from `/skills`; Codex also uses a skill on its own when the task matches its description |
+| Cursor | Cursor 2.4 and later read `~/.claude/skills`, so `./install.sh` is enough. If the skills don't appear, link the folders into `~/.cursor/skills` the same way. | `/aktiv-git-commit` in Agent chat |
+| Agents without skill support (Grok, web chats) | Nothing to install | Paste the skill's `SKILL.md` into the chat as instructions. Skills with scripts (MOM, user story, scope analysis) need an agent that can run commands. |
+
+The skills are instructions, so results depend on the model. On an agent other than Claude Code, check the output closely the first time, above all for `/aktiv-db-migrate` and `/aktiv-git-release`. `/aktiv-pms-timesheet` reads both Claude Code and Codex sessions; work done only in Cursor shows up through its commits, files and browser history.
 
 ### Uninstall
 
 ```bash
-find ~/.claude/skills ~/.claude/commands -maxdepth 1 -lname '*claude-product-flow*' -delete
+find ~/.claude/skills ~/.claude/commands ~/.codex/skills -maxdepth 1 -lname '*claude-product-flow*' -delete 2>/dev/null
 rm -rf ~/.claude/claude-product-flow
 ```
 
@@ -554,7 +568,7 @@ Other dev commits touching these files (not included):
 
 #### /aktiv-pms-timesheet
 
-Turns a day's work into timesheet entries: one per feature, grouped by project with its path, written for a reviewer. It looks at every Claude Code session on your machine, your commits in every repository, your browser history and the files you saved that day.
+Turns a day's work into timesheet entries: one per feature, grouped by project with its path, written for a reviewer. It looks at every Claude Code and Codex session on your machine, your commits in every repository, your browser history and the files you saved that day.
 
 **Use it:** at the end of the day, or later for a past day.
 
@@ -562,7 +576,7 @@ Turns a day's work into timesheet entries: one per feature, grouped by project w
 
 **What happens:**
 1. It checks your project drives are mounted (e.g. the backup drive) and asks you to mount any that aren't.
-2. It reads every Claude Code session on this machine, in every project, for that day.
+2. It reads every Claude Code and Codex session on this machine, in every project, for that day.
 3. It reads the day's browser history (Chrome, Brave, Chromium, Firefox) for work signals: tasks opened or created in the project management system, Odoo.sh, client instances, calendar edits, and claude.ai and ChatGPT chat titles. Personal browsing is ignored and never listed.
 4. It checks files you saved that day (Desktop, Downloads, Documents, Screenshots), such as screen recordings or exported documents.
 5. If your terminal history has timestamps, it lists the day's connections to other machines (SSH, file copies, remote databases, VPN) by time and host name only, never the full command, since history can hold passwords. To turn timestamps on, add `export HISTTIMEFORMAT='%F %T '` to `~/.bashrc` (and raise `HISTSIZE` / `HISTFILESIZE`, e.g. to 50000, to keep months of history). It only works for days after the change.
@@ -771,7 +785,7 @@ Earlier names (`/start`, `/doc`, `/commit` ...) and the retired `/aktiv-guide` a
 
 ## Contributing a skill
 
-Each skill is a folder in `skills/` with a `SKILL.md`, plus optional `references/` (detail loaded only when needed) and `scripts/` or `assets/` (helpers the skill runs). `install.sh` links each folder into `~/.claude/skills/`, so edits to an existing skill take effect right away for anyone who installed from the repo.
+Each skill is a folder in `skills/` with a `SKILL.md`, plus optional `references/` (detail loaded only when needed) and `scripts/` or `assets/` (helpers the skill runs). `install.sh` links each folder into `~/.claude/skills/` (and `~/.codex/skills/`), so edits to an existing skill take effect right away for anyone who installed from the repo.
 
 ```
 skills/aktiv-<area>-<skill>/
@@ -782,9 +796,9 @@ skills/aktiv-<area>-<skill>/
 
 To add a skill:
 
-1. Create `skills/aktiv-<area>-<skill>/SKILL.md`. Start with frontmatter: `name` (same as the folder) and `description` (one sentence on what it does and when to use it; Claude Code shows it in the list and uses it to decide when the skill applies). Follow the conventions in [`CLAUDE.md`](CLAUDE.md).
+1. Create `skills/aktiv-<area>-<skill>/SKILL.md`. Start with frontmatter: `name` (same as the folder) and `description` (one sentence on what it does and when to use it; agents show it in the list and use it to decide when the skill applies). Write steps any agent can follow, without one agent's tool names. Follow the conventions in [`CLAUDE.md`](CLAUDE.md).
 2. Add it to [Which skill when](#which-skill-when), [Skill names](#skill-names) and Contents, and write its section in the [Skill manual](#skill-manual): what it does, when to use it, what it asks, an example and what you get.
-3. Run `./install.sh`, restart Claude Code and try it.
+3. Run `./install.sh`, restart your agent and try it.
 4. Commit with `/aktiv-git-commit` and push. The team gets it on their next `git pull`.
 
 When you change how an existing skill behaves, update its manual section in this README in the same commit.

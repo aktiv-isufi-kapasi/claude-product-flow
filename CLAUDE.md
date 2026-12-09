@@ -1,6 +1,6 @@
 # claude-product-flow
 
-Shared Claude Code skills (slash commands) for the Aktiv product development team, built around Odoo module work. The repo holds no application code: every skill is a markdown instruction file that Claude Code loads as a slash command.
+Shared agent skills for the Aktiv product development team, built around Odoo module work. The repo holds no application code: every skill is a markdown instruction file in the open Agent Skills format (`SKILL.md`), which Claude Code loads as a slash command and Codex and Cursor also read.
 
 ## Structure
 
@@ -8,7 +8,7 @@ Shared Claude Code skills (slash commands) for the Aktiv product development tea
 skills/<name>/SKILL.md        one folder per skill; folder name = skill name = /command
 skills/<name>/references/     optional detail the skill loads on demand
 skills/<name>/scripts|assets/ optional helpers the skill runs (python-docx, openpyxl, Pillow)
-install.sh                    symlinks each skills/<name>/ into ~/.claude/skills/ and installs a post-merge hook
+install.sh                    symlinks each skills/<name>/ into ~/.claude/skills/ (and ~/.codex/skills/ when Codex is installed) and installs a post-merge hook
 README.md                     user manual: install, concepts, one section per skill with examples
 package.json                  name, version, description only (no build, no dependencies)
 ```
@@ -16,9 +16,9 @@ package.json                  name, version, description only (no build, no depe
 ## How it is installed
 
 - Team clones into `~/.claude/claude-product-flow` and runs `./install.sh`.
-- `install.sh` creates a symlink `~/.claude/skills/<name> -> skills/<name>` for every skill, then writes `.git/hooks/post-merge` so every `git pull` re-runs the install. It never overwrites a real (non-symlink) skill folder of the same name.
-- Because they are symlinks, edits to an existing skill are live immediately. A new skill needs `install.sh` (or a pull) to get its symlink; Claude Code needs a restart to see it.
-- Renaming or removing a skill and re-running the install (or pulling) deletes its now-broken symlink, from `~/.claude/skills/` and from the old `~/.claude/commands/` layout.
+- `install.sh` creates a symlink `~/.claude/skills/<name> -> skills/<name>` for every skill, and the same in `~/.codex/skills/` when `~/.codex` exists (Cursor reads `~/.claude/skills` itself), then writes `.git/hooks/post-merge` so every `git pull` re-runs the install. It never overwrites a real (non-symlink) skill folder of the same name.
+- Because they are symlinks, edits to an existing skill are live immediately. A new skill needs `install.sh` (or a pull) to get its symlink; the agent needs a restart to see it.
+- Renaming or removing a skill and re-running the install (or pulling) deletes its now-broken symlink, from `~/.claude/skills/`, `~/.codex/skills/` and the old `~/.claude/commands/` layout.
 
 ## Skills
 
@@ -40,7 +40,7 @@ Names follow `aktiv-<area>-<skill>`; the areas are listed in the README's "Skill
 | Finish | `/aktiv-project-doc` | Update the module context file to current state only |
 | Finish | `/aktiv-git-commit` | Structured, functional commit message (Current Behaviour / Expected Behaviour) with module versions from `__manifest__.py` |
 | Release | `/aktiv-git-release` | Release only one task's / user story's commits from dev to a target: release branch + cherry-pick -x; staging `--no-ff` merge; production squashes to one commit, rebases onto latest production and fast-forwards (no merge commit); verifies task files match dev; never pushes |
-| Finish | `/aktiv-pms-timesheet` | Timesheet entries for a day from every Claude Code session, commits in every repo, browser history, the day's files and dated terminal connections (SSH, VPN; host and time only), grouped by project (with path) and feature; asks when there is no evidence |
+| Finish | `/aktiv-pms-timesheet` | Timesheet entries for a day from every Claude Code and Codex session, commits in every repo, browser history, the day's files and dated terminal connections (SSH, VPN; host and time only), grouped by project (with path) and feature; asks when there is no evidence |
 | Client | `/aktiv-client-query` | Draft a client-facing message for the information or decisions we need |
 | Client | `/aktiv-client-mom` | Customer-ready Minutes of Meeting .docx in the Aktiv template from call notes or a transcript, built by the bundled `scripts/build_mom.py`; unclear items become `[TBC]`, listed in chat |
 
@@ -64,7 +64,8 @@ Skills always confirm a found context file with the user before using it, and ne
 
 Follow these when adding or editing a skill so all skills behave alike:
 
-- **Frontmatter**: `name` equal to the folder name, and a one-sentence `description` of what it does and when to use it; Claude Code shows it in the skill list and uses it to decide when the skill applies.
+- **Frontmatter**: `name` equal to the folder name, and a one-sentence `description` of what it does and when to use it; agents show it in the skill list and use it to decide when the skill applies. Keep to these two fields so every agent can read the skill.
+- **Agent-neutral**: write steps any agent can follow. Don't name one agent's tools or folders (`AskUserQuestion`, scratchpad, `~/.claude/...`); say what to do ("ask in one message", "a temporary folder"). Where a skill reads an agent's own files, as the timesheet reads session transcripts, cover each agent it supports.
 - **Long detail goes in `references/`** and is pointed to from `SKILL.md`, so it loads only when needed.
 - Sections in this order, as needed: `## Steps` (numbered), then format sections (`## Output`, `## Commit Message Format`, `## Entry Format` ...), then `## Rules` or `## Writing Rules`.
 - **Prompts to the user** go in fenced blocks, with numbered choices (`1. Yes / 2. No (provide path) / 3. Don't have one`) and an Enter default where one makes sense (e.g. current working directory).
@@ -80,7 +81,7 @@ Follow these when adding or editing a skill so all skills behave alike:
 
 1. Create `skills/aktiv-<area>-<skill>/SKILL.md` following the conventions above.
 2. In `README.md`: add a row to "Which skill when" and "Skill names", a link in Contents, and a section in "Skill manual" (what it does, when to use it, what it asks, an example, what you get).
-3. Run `./install.sh` locally to create the symlink, restart Claude Code, try it.
+3. Run `./install.sh` locally to create the symlink, restart the agent, try it.
 4. Commit and push; the team gets it on `git pull`.
 
 ## Keeping the README in sync

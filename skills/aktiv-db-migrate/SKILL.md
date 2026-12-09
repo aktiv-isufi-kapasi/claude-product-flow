@@ -57,14 +57,14 @@ Upgrade an Odoo **Community** database from one version to a newer one with OCA 
    3. Stop at the plan
    ```
 
-7. Record the baseline on the copy before the first step: the counts and totals in `references/checks.md`, "Baseline". Save them in the scratchpad.
+7. Record the baseline on the copy before the first step: the counts and totals in `references/checks.md`, "Baseline". Save them in a temporary folder (`<tmp>`).
 
 8. Run one step at a time with the step's target source:
    ```
    <to>/odoo-bin -c <config> -d <db>_ou_<target> \
      --addons-path=<to>/odoo/addons,<to>/addons,<OpenUpgrade <to> checkout>,<OCA/third-party/custom for <to>> \
      --load=base,web,openupgrade_framework --update all --stop-after-init \
-     --logfile=<scratchpad>/ou_<from>_<to>.log
+     --logfile=<tmp>/ou_<from>_<to>.log
    ```
    `openupgrade_framework` sets the upgrade path to the OpenUpgrade scripts by itself, as long as the OpenUpgrade checkout is in the addons path. Before each run, back up the copy (`pg_dump -Fc`) so a failed run can be restored and retried.
 

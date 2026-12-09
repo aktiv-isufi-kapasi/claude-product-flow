@@ -7,7 +7,7 @@ Turn rough call details into a Minutes of Meeting the client can read and act on
 
 ## Steps
 
-1. Collect the input. Accept notes, bullets, a chat dump, or a transcript (`.txt`, `.vtt`, `.srt`, `.docx`, or text from Meet, Zoom, Teams, Otter, Fireflies). If a meetings tool is connected (e.g. Claude Meetings, Google Calendar) and the user names a call, offer to pull its transcript or notes from there. Audio and video cannot be listened to: ask for the transcript.
+1. Collect the input. Accept notes, bullets, a chat dump, or a transcript (`.txt`, `.vtt`, `.srt`, `.docx`, or text from Meet, Zoom, Teams, Otter, Fireflies). If a meetings tool is connected (e.g. a meeting recorder or Google Calendar) and the user names a call, offer to pull its transcript or notes from there. Audio and video cannot be listened to: ask for the transcript.
 
 2. Extract: client company and contact, date, location or mode, attendees, agenda, discussion points per topic, decisions, action items (task, owner, due date), open points, next meeting. If the user attached an earlier MOM as a template, follow its structure and wording over the defaults.
 
@@ -19,7 +19,7 @@ Turn rough call details into a Minutes of Meeting the client can read and act on
    ```
    Anything else unclear (an owner, a due date, whether something was decided) becomes `[TBC]`. Never guess it.
 
-4. Write the content for the customer (see Writing Rules), then fill the spec in the format shown at the top of `scripts/build_mom.py`, and save it in the scratchpad as `mom_spec.json`.
+4. Write the content for the customer (see Writing Rules), then fill the spec in the format shown at the top of `scripts/build_mom.py`, and save it in a temporary folder (`<tmp>`) as `mom_spec.json`.
 
 5. Ask where to save, with a default:
    ```
@@ -29,7 +29,7 @@ Turn rough call details into a Minutes of Meeting the client can read and act on
 
 6. Build it with a Python that has `python-docx` (an Odoo virtualenv usually has it):
    ```
-   python <skill>/scripts/build_mom.py <scratchpad>/mom_spec.json ~/Desktop/MOM_<Client>_<DDMonYYYY>.docx [--logo <path>]
+   python <skill>/scripts/build_mom.py <tmp>/mom_spec.json ~/Desktop/MOM_<Client>_<DDMonYYYY>.docx [--logo <path>]
    ```
 
 7. Reply in a few lines:

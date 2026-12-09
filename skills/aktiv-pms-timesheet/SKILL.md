@@ -1,9 +1,9 @@
 ---
 name: aktiv-pms-timesheet
-description: "Generate timesheet entries for a given day from every Claude Code session on this machine, the user's commits in every repository, browser history and the day's files. One entry per feature, grouped by project with its path, written for a reviewer, not a developer."
+description: "Generate timesheet entries for a given day from every AI coding session on this machine (Claude Code and Codex), the user's commits in every repository, browser history and the day's files. One entry per feature, grouped by project with its path, written for a reviewer, not a developer."
 ---
 
-Generate timesheet entries for a given day from the user's git commits and every Claude Code session on this machine, across all projects. One entry per feature, grouped by project with its path, written for a reviewer, not a developer.
+Generate timesheet entries for a given day from the user's git commits and every AI coding session on this machine (Claude Code and Codex), across all projects. One entry per feature, grouped by project with its path, written for a reviewer, not a developer.
 
 ## Steps
 
@@ -13,11 +13,13 @@ Generate timesheet entries for a given day from the user's git commits and every
 
 3. Check that every drive with project code is mounted (e.g. `ls /media/<user>`). If one is not, say so and ask the user to mount it before going on; work done there is otherwise missed.
 
-4. Find every project worked on that day from the Claude Code sessions, not only the current one:
-   - Read all transcripts under `~/.claude/projects/*/*.jsonl`. Timestamps are UTC: convert the day's local bounds to UTC before filtering (e.g. IST day `2026-11-24` = `2026-11-23T18:30Z` to `2026-11-24T18:30Z`).
-   - For each session with activity in that window, note its working directory (`cwd`), the user's requests and what was done (edits, commits, tests, releases, analysis). Skip sessions with only `/aktiv-pms-timesheet` runs.
+4. Find every project worked on that day from the AI coding sessions, not only the current one. Read every source that exists; skip the ones that don't:
+   - Claude Code: transcripts under `~/.claude/projects/*/*.jsonl`. Each line has a `timestamp` and `cwd`; the user's requests are `type: "user"` lines.
+   - Codex: transcripts under `~/.codex/sessions/<YYYY>/<MM>/<DD>/rollout-*.jsonl` (folders are by local start date, so also check the day before for sessions that ran past midnight). The first line (`type: "session_meta"`) gives the `cwd`; the user's requests are `event_msg` lines with `payload.type: "user_message"`; commands run are `exec_command_end` events. Session titles are in `~/.codex/session_index.jsonl`.
+   - Timestamps are UTC in both: convert the day's local bounds to UTC before filtering (e.g. IST day `2026-11-24` = `2026-11-23T18:30Z` to `2026-11-24T18:30Z`).
+   - For each session with activity in that window, note its working directory, the user's requests and what was done (edits, commits, tests, releases, analysis). Skip sessions with only timesheet runs.
 
-5. Read the browser history for the day, every time (Chrome, Brave, Chromium under `~/.config/*/History`, Firefox `~/.mozilla/firefox/*/places.sqlite`). Copy each database to the scratchpad before opening it, since the browser locks it. Convert times to local time (Chromium-based: microseconds since 1601; Firefox: microseconds since 1970).
+5. Read the browser history for the day, every time (Chrome, Brave, Chromium under `~/.config/*/History`, Firefox `~/.mozilla/firefox/*/places.sqlite`). Copy each database to a temporary folder before opening it, since the browser locks it. Convert times to local time (Chromium-based: microseconds since 1601; Firefox: microseconds since 1970).
    - Keep work signals: project management tasks opened or created (task number and name), Odoo.sh builds and branches, client Odoo instances, calendar events edited, claude.ai and chatgpt.com chats (titles only, never their contents), documentation looked up for a project.
    - Drop noise and anything personal: searches, mail inbox, social media, news, shopping, entertainment. Report only what maps to work.
 

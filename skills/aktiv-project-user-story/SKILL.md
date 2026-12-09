@@ -10,7 +10,7 @@ styling stays identical to previously finalized stories. The format is the same 
 projects; only the content is project-specific.
 
 ## Rule 1 - Clarify FIRST (mandatory, no exceptions)
-Before writing anything, gather every open question and ask the user with AskUserQuestion.
+Before writing anything, gather every open question and ask the user in one message (through the agent's question tool, if it has one).
 **Do NOT start the document until all questions are answered.** Typical questions:
 - Scope: which behaviors are in vs out; which are standard Odoo (no story) vs custom.
 - Report/screen structure and ordering; where a new element sits.
