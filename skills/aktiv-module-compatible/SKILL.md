@@ -64,7 +64,7 @@ Check and resolve compatibility between a sub-module and its updated core/base m
    - New parameters or return value changes on overridden methods
    - New conditions or logic added inside methods the sub-module extends
    - Models or fields the sub-module inherits — were they modified or removed?
-   - If the core moved to a new Odoo series (first part of its version changed), check the sub-module against every row of `../aktiv-project-dev/references/odoo-versions.md` between the two series and treat each one it relies on as Breaking
+   - If the core moved to a new Odoo series (first part of its version changed), the sub-module must move series too: suggest running `/aktiv-module-migrate` on it first, then continue here for the behaviour changes. When checking, go through every row of `../aktiv-project-dev/references/odoo-versions.md` between the two series and treat each one it relies on as Breaking
 
    **Functional:**
    - New features added to core — does sub-module need to be aware or extend them?

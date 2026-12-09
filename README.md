@@ -12,7 +12,7 @@ This README is the user manual: how to install, the ideas the skills share, and 
 - [Which skill when](#which-skill-when)
 - [Skill manual](#skill-manual)
   - Starting work: [/aktiv-project-start](#aktiv-project-start) · [/aktiv-project-scaffold](#aktiv-project-scaffold)
-  - Doing a task: [/aktiv-project-dev](#aktiv-project-dev) · [/aktiv-market-research](#aktiv-market-research) · [/aktiv-module-sync](#aktiv-module-sync) · [/aktiv-module-compatible](#aktiv-module-compatible)
+  - Doing a task: [/aktiv-project-dev](#aktiv-project-dev) · [/aktiv-market-research](#aktiv-market-research) · [/aktiv-module-sync](#aktiv-module-sync) · [/aktiv-module-migrate](#aktiv-module-migrate) · [/aktiv-module-compatible](#aktiv-module-compatible)
   - Finishing work: [/aktiv-project-doc](#aktiv-project-doc) · [/aktiv-git-commit](#aktiv-git-commit) · [/aktiv-git-release](#aktiv-git-release) · [/aktiv-pms-timesheet](#aktiv-pms-timesheet)
   - Discovery and specs: [/aktiv-project-scope-analysis](#aktiv-project-scope-analysis) · [/aktiv-project-user-story](#aktiv-project-user-story)
   - Odoo Online: [/aktiv-studio-module](#aktiv-studio-module)
@@ -98,7 +98,7 @@ Rules every skill follows:
 
 ### Odoo versions
 
-Every skill works on any Odoo version, from 16.0 to 20.0 and later, including Odoo Online `saas~` releases. Skills read the version from the module's `__manifest__.py` (`18.0.1.2.0` is Odoo 18.0) and write code for that version only, asking when it isn't clear. What changes between versions (list view tag, visibility syntax, scheduled job fields, user group fields, grouped reads, product packagings and units of measure) is kept in one table, `skills/aktiv-project-dev/references/odoo-versions.md`, checked against the Odoo source of each version. `/aktiv-module-sync` uses it to plan a move between any two versions, and `/aktiv-module-compatible` uses it when a core module moves to a new version.
+Every skill works on any Odoo version, from 16.0 to 20.0 and later, including Odoo Online `saas~` releases. Skills read the version from the module's `__manifest__.py` (`18.0.1.2.0` is Odoo 18.0) and write code for that version only, asking when it isn't clear. What changes between versions (list view tag, visibility syntax, scheduled job fields, user group fields, grouped reads, product packagings and units of measure) is kept in one table, `skills/aktiv-project-dev/references/odoo-versions.md`, checked against the Odoo source of each version. `/aktiv-module-sync` and `/aktiv-module-migrate` use it to plan a move between any two versions, and `/aktiv-module-compatible` uses it when a core module moves to a new version.
 
 ### Core compatibility marker
 
@@ -115,7 +115,7 @@ Core compatibility: ak_sale_approval 18.0.2.3.0
 - Questions come with numbered answers. Reply with the number (`1`) or type your own answer.
 - Where a question shows **Enter** as an option (e.g. "Press Enter to use current directory"), an empty reply takes that default.
 - Skills ask only for what they can't find themselves, and never write files without showing you what they will do first.
-- Module versions always come from `__manifest__.py`. No skill bumps a version.
+- Module versions always come from `__manifest__.py`. No skill bumps a version; `/aktiv-module-migrate` only changes the series to the target version (`17.0.1.4.0` → `18.0.1.4.0`) once you confirm its plan.
 
 ---
 
@@ -128,7 +128,8 @@ Core compatibility: ak_sale_approval 18.0.2.3.0
 | Build a feature, fix a bug or make a change | `/aktiv-project-dev` |
 | Explore an idea before deciding to build it | `/aktiv-market-research` |
 | Agree how a feature works for the user before building it | `/aktiv-project-dev` (it shows the user journey first) |
-| Bring a feature from v18 to v19 (or any version to another) | `/aktiv-module-sync` |
+| Bring one feature from v18 to v19 (or any version to another) | `/aktiv-module-sync` |
+| Port a whole module to another Odoo version | `/aktiv-module-migrate` |
 | Update a sub-module after its core module changed | `/aktiv-module-compatible` |
 | Record what the module does now, after development | `/aktiv-project-doc` |
 | Write the commit message | `/aktiv-git-commit` |
@@ -148,8 +149,9 @@ Core compatibility: ak_sale_approval 18.0.2.3.0
 - A customization is agreed and needs a formal story document: `/aktiv-project-user-story`
 - Just want the user journey for a feature, in chat: `/aktiv-project-dev <feature> flow only`
 
-**`/aktiv-module-sync` vs `/aktiv-module-compatible`**
-- Same feature, another version of the same module: `/aktiv-module-sync`
+**`/aktiv-module-sync` vs `/aktiv-module-migrate` vs `/aktiv-module-compatible`**
+- One feature, another version of the same module: `/aktiv-module-sync`
+- The whole module, to another Odoo version: `/aktiv-module-migrate`
 - Core module moved on, the module that depends on it must catch up: `/aktiv-module-compatible`
 
 ---
@@ -296,6 +298,51 @@ You:    /aktiv-module-sync
         Feature: 3f2a91c
 Claude: Plan for v19: ... Proceed?
 ```
+
+#### /aktiv-module-migrate
+
+Ports a whole module to another Odoo version, for example 17.0 to 18.0 or 18.0 to 19.0, forward or backward, one version or several. It plans every change from the shared version table and the target version's real Odoo source, ports all the files, then proves the module installs on a clean database of the target version.
+
+**Use it:** when a client moves to a new Odoo version, or a module is needed on another version. For a single feature, use `/aktiv-module-sync`.
+
+**It asks:**
+1. Module directory, target version, and where the result goes (a new branch, Enter = the target series, or another directory). It reads the current version from `__manifest__.py`.
+2. Confirms the context file, so the port keeps the behaviour, not just the code.
+3. Where the target Odoo source is. It never ports from memory; without the source it stops at the plan.
+4. A name for the throwaway test database.
+
+**What happens:**
+1. Checks every dependency exists in the target version, and every model, field, view and record the module uses from them.
+2. Goes through every file with a checklist (manifest, Python, views, data, security, JS, tests) for every version in between.
+3. Shows the plan: blockers, changes by area, and the data impact on existing databases. Nothing changes until you confirm.
+4. Ports the files, changing only what the target version needs, then installs the module on a fresh database and fixes errors until it installs cleanly (runs its tests too, if it has any).
+
+**You get:** the migrated module, the install result, and a short list of what's left: data impact, dependencies still to migrate, behaviour to check by hand. It changes only the version series in the manifest (`17.0.1.4.0` → `18.0.1.4.0`), writes migration scripts only if you ask, never touches a database with real data and never pushes.
+
+**Example session:**
+```
+You:    /aktiv-module-migrate
+Claude: Module directory? (Press Enter for current: /home/odoo/projects/sale_approval/ak_sale_approval_custom)
+        Target Odoo version? (e.g. 18.0, 19.0, saas~18.3)
+        Where should the migrated module go? 1. New branch (Enter: 19.0)  2. Another directory
+You:    (Enter), 19.0, 1
+Claude: Found: `ak_sale_approval_custom.md`: is this the right context file? 1. Yes 2. No 3. Don't have one
+You:    1
+Claude: Path to the Odoo 19.0 source?
+You:    /home/odoo/odoo-versions/19
+Claude: Migration plan: ak_sale_approval_custom 18.0 → 19.0
+        Blockers: ak_sale_approval has no 19.0 version yet → migrate it first
+        Changes:
+        - Manifest: 18.0.1.4.2 → 19.0.1.4.2
+        - Python (2 files): unique rule moved to the new constraint syntax, groups_id → group_ids
+        - Data: approval email job unchanged
+        Data impact: none
+        1. Proceed  2. Adjust  3. Stop at the plan
+You:    (migrates ak_sale_approval first, then) 1
+Claude: (ports the files, installs on migrate_ak_sale_approval_custom_19, fixes one XPath, installs cleanly)
+```
+
+Then update the context file with `/aktiv-project-doc` and commit with `/aktiv-git-commit`.
 
 #### /aktiv-module-compatible
 
@@ -646,7 +693,7 @@ Every skill is named `aktiv-<area>-<skill>`, so typing `/aktiv` lists them all a
 |---|---|---|
 | `project` | the module or project you're working on | `start`, `scaffold`, `dev`, `doc`, `scope-analysis`, `user-story` |
 | `market` | what other products do | `research` |
-| `module` | one module against another version or its core | `sync`, `compatible` |
+| `module` | one module against another version or its core | `sync`, `migrate`, `compatible` |
 | `studio` | Odoo Online data-only modules | `module` |
 | `git` | version control | `commit`, `release` |
 | `pms` | project management system | `timesheet` |

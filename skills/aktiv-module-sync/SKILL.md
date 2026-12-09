@@ -1,9 +1,11 @@
 ---
 name: aktiv-module-sync
-description: "Sync a feature from one version of a module to another. This is feature-based sync, not code migration — the same functionality may need to be implemented differently depending on each version's architecture."
+description: "Sync one feature from one version of a module to another. This is feature-based sync, not code migration: the same functionality may need to be implemented differently depending on each version's architecture. For a whole module, use /aktiv-module-migrate."
 ---
 
 Sync a feature from one version of a module to another. This is feature-based sync, not code migration — the same functionality may need to be implemented differently depending on each version's architecture.
+
+If the user wants the whole module moved to another version rather than one feature, stop and suggest `/aktiv-module-migrate`.
 
 ## Steps
 

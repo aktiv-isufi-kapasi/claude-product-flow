@@ -32,7 +32,8 @@ Names follow `aktiv-<area>-<skill>`; the areas are listed in the README's "Skill
 | Start | `/aktiv-project-scaffold` | Create the per-feature folder structure (`_overview.md`, `<area>/<feature>/context.md`, `interface.md`, `tests.md`) |
 | Task | `/aktiv-project-dev` | Single entry point for feature, bug, research or sync work; asks at most 3 gap questions, weighs implementation options, executes, then reviews for optimisation |
 | Task | `/aktiv-market-research` | Conversational research on how other products solve a problem; always searches live, never from memory |
-| Task | `/aktiv-module-sync` | Move a feature between module versions, feature-first rather than code migration |
+| Task | `/aktiv-module-sync` | Move one feature between module versions, feature-first rather than code migration |
+| Task | `/aktiv-module-migrate` | Port a whole module to another Odoo version: dependency check, plan from the version table and target source, port every file, prove it installs on a clean database |
 | Task | `/aktiv-module-compatible` | Bring a sub-module in line with an updated core module; Breaking / Risk / Informational report |
 | Task | `/aktiv-studio-module` | Data-only module for Odoo Online (Import Module, no custom Python) |
 | Finish | `/aktiv-project-doc` | Update the module context file to current state only |
@@ -53,9 +54,9 @@ Skills always confirm a found context file with the user before using it, and ne
 
 **Core compatibility marker.** A sub-module's context file can carry `Core compatibility: <core_module> <version>`. `/aktiv-module-compatible` reads it to find the range of core changes to check; `/aktiv-module-compatible` and `/aktiv-project-doc` update it after work is done.
 
-**Module versions** are always read from `__manifest__.py`, never guessed or bumped.
+**Module versions** are always read from `__manifest__.py`, never guessed or bumped. The one exception is `/aktiv-module-migrate`, which changes only the series part to the target version, as part of a plan the user confirms.
 
-**Any Odoo version.** Every skill works on any Odoo version (16.0 to 20.0 and later, including Odoo Online `saas~` releases). The version is read from the module's `__manifest__.py` series, or asked. Version-specific syntax and APIs (list view tag, `attrs`, cron `numbercall`, `groups_id`/`group_ids`, grouped reads ...) live in one table, `skills/aktiv-project-dev/references/odoo-versions.md`, which the dev, sync, compatible and studio skills point to.
+**Any Odoo version.** Every skill works on any Odoo version (16.0 to 20.0 and later, including Odoo Online `saas~` releases). The version is read from the module's `__manifest__.py` series, or asked. Version-specific syntax and APIs (list view tag, `attrs`, cron `numbercall`, `groups_id`/`group_ids`, grouped reads ...) live in one table, `skills/aktiv-project-dev/references/odoo-versions.md`, which the dev, sync, migrate, compatible and studio skills point to.
 
 ## Writing conventions for skills
 

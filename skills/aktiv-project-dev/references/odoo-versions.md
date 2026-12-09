@@ -19,6 +19,8 @@ not in this table, check that version's source before writing code, never memory
 | `ir.cron` repeat | `numbercall` = `-1` required for a repeating job | same as 16 | `numbercall` / `doall` removed | removed | removed |
 | Groups on `res.users` | `groups_id` | `groups_id` | `groups_id` | `group_ids` | `group_ids` |
 | Grouping groups in settings | `res.groups.category_id` | same | same | `res.groups.privilege_id` (privilege holds `category_id`) | same as 19 |
+| SQL constraints | `_sql_constraints = [(name, sql, message)]` | same | same | `_sql_constraints` removed: declare `models.Constraint(sql, message)` class attributes (`_name_uniq = models.Constraint('UNIQUE(name)', '...')`) | same as 19 |
+| JSON controller routes | `@http.route(..., type='json')` | same | same | `type='jsonrpc'` | same as 19 |
 | Product packagings | `product.packaging` model; own group `product.group_stock_packaging` | same as 16 | same as 16 | `product.packaging` removed: packagings are `uom.uom` records with `relative_factor`, listed on `product.template.uom_ids` ("Packagings"); shown only with `uom.group_uom` ("Units of Measure & Packagings") | same as 19 |
 | Units of measure | `uom.category_id` groups units | same as 16 | same as 16 | UoM categories removed; units relate through `relative_uom_id` / `relative_factor` | same as 19 |
 | Grouped reads in Python | `read_group(domain, fields, groupby)` | `_read_group(domain, groupby, aggregates)` returns tuples; `read_group` kept for UI | same as 17 | `read_group` deprecated: use `_read_group` in backend code, `formatted_read_group` for UI-shaped results | same as 19 |
@@ -29,6 +31,8 @@ not in this table, check that version's source before writing code, never memory
   module's series.
 - **Moving a feature between versions** (`/aktiv-module-sync`): check every row between
   source and target; each one the feature touches is part of the plan.
+- **Porting a whole module** (`/aktiv-module-migrate`): check every row between source
+  and target for every file, together with `../aktiv-module-migrate/references/checklist.md`.
 - **Core updates** (`/aktiv-module-compatible`): a core module moving series hits these
   rows; treat a changed row the sub-module relies on as Breaking.
 - **Manifest version**: always `<series>.<x>.<y>.<z>` (e.g. `17.0.1.0.0`). The series
