@@ -11,7 +11,9 @@ Release one task or user story from a source branch (usually dev) to a target br
    ```
    Repository directory? (Press Enter for current: <cwd>)
    ```
-   Run `git status --porcelain`. If anything is uncommitted, stop:
+   If a merge, cherry-pick or rebase is already in progress (the user started it and hit conflicts, `git status` shows "Unmerged paths"), do not start a release. Help finish that operation instead: for each conflicted file show both sides; for Odoo views check the standard Odoo source of that version to see which XPath still matches; propose the resolution per file and stage only what the user agrees to. Validate the files (XML parses, no conflict markers left), then let the user confirm before the merge commit. Never push.
+
+   Otherwise run `git status --porcelain`. If anything is uncommitted, stop:
    ```
    There are uncommitted changes. Commit or stash them first, then run the release again.
    ```

@@ -255,6 +255,10 @@ The `id` must contain `oe_structure` — `extract_oe_structures` matches
 </record>
 ```
 
+Hide, never `position="replace"`: other modules and future Odoo updates still find
+their anchors, and the original element stays in the view. Add any new markup
+`position="after"` the hidden element.
+
 This is presentation-level. Removing a price from the markup stops it being read or
 scraped from the page; it is not access control, because the JSON endpoints can still be
 asked. Say so explicitly when that distinction matters to the client.

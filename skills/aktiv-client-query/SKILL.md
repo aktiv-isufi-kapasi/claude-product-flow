@@ -71,5 +71,6 @@ Leave out any line that adds nothing. A question with no sensible default and no
 
 **Safety**
 - No credentials, no database names, no internal URLs or server paths.
+- No mention of source code, branches, commits or deployments. Say what the client will see and what we need from them.
 - No staff names other than the sender. Refer to the team as "we".
 - Do not attach or quote internal notes; rewrite the point in the client's terms.

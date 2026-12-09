@@ -30,7 +30,7 @@ Generate a structured commit message based on the current git changes.
 
 7. Work out the current and expected behaviour from the diff: the removed or changed code shows what happens today, the new code shows what happens after the change. If the current behaviour is not clear from the diff or the session, ask: "What happens today, before this change?" Never guess it.
 
-8. Decide how many commits are needed. If the diff holds unrelated changes (different features, or a fix next to a feature) and the user asked for several commits, or agrees when you suggest it, group the files per change and present one message per group. Leave out test or tour files that were written only to check the work (see Rules).
+8. Decide how many commits are needed. When the changes span several modules or several unrelated features (or a fix next to a feature), propose one commit per module and feature by default, and present one message per group. Use a single commit only when the change is one feature across modules that must ship together, or the user asks for one. Leave out test or tour files that were written only to check the work (see Rules).
 
 9. Generate the commit message(s) and present them for review. On approval, commit with exactly the reviewed message.
 

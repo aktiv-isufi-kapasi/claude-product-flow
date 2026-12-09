@@ -98,7 +98,7 @@ Rules every skill follows:
 
 ### Odoo versions
 
-Every skill works on any Odoo version, from 16.0 to 20.0 and later, including Odoo Online `saas~` releases. Skills read the version from the module's `__manifest__.py` (`18.0.1.2.0` is Odoo 18.0) and write code for that version only, asking when it isn't clear. What changes between versions (list view tag, visibility syntax, scheduled job fields, user group fields, grouped reads) is kept in one table, `skills/aktiv-project-dev/references/odoo-versions.md`, checked against the Odoo source of each version. `/aktiv-module-sync` uses it to plan a move between any two versions, and `/aktiv-module-compatible` uses it when a core module moves to a new version.
+Every skill works on any Odoo version, from 16.0 to 20.0 and later, including Odoo Online `saas~` releases. Skills read the version from the module's `__manifest__.py` (`18.0.1.2.0` is Odoo 18.0) and write code for that version only, asking when it isn't clear. What changes between versions (list view tag, visibility syntax, scheduled job fields, user group fields, grouped reads, product packagings and units of measure) is kept in one table, `skills/aktiv-project-dev/references/odoo-versions.md`, checked against the Odoo source of each version. `/aktiv-module-sync` uses it to plan a move between any two versions, and `/aktiv-module-compatible` uses it when a core module moves to a new version.
 
 ### Core compatibility marker
 
@@ -238,6 +238,8 @@ The single entry point for development. Give it anything, from one line to a ful
 4. It reads the module's Odoo version from `__manifest__.py` (or asks) and writes code for that version only. Before coding, it also checks what already exists (standard Odoo, installed modules, project helpers). When there is more than one sensible way to build it, it shows the options with a recommendation and waits for your pick.
 5. It does the work. For a feature that changes what users see, it first shows the user journey (where it appears, what triggers it, the steps, what changes on existing screens, the outcome) in plain language and waits for your OK before building. Add "flow only" to get just the journey, e.g. to agree it with the client. Bugs are diagnosed from both angles and a fix is proposed.
 6. It reviews its own change for optimisation (no database calls in loops, reuse instead of copies, no leftover trial code) and hands over in a few lines.
+
+**How it changes Odoo:** it extends views instead of replacing their elements (the old element is hidden, the new one added next to it), never patches a module's view directly in the database, tests on a neutralised copy of production, and proves any production data change on a copy with before/after checks first.
 
 **What it never does on its own:** change the manifest `version`, write migration scripts, edit a shared core module such as `ak_sale_approval` inside a client repo, commit tests written only to check the work, or update the context file (that's `/aktiv-project-doc`). Branches are brought up to date with rebase, not merge, and nothing is pushed.
 
@@ -390,7 +392,7 @@ Writes a structured commit message from your changes, in the team format, so any
 
 **It asks:** change type (it suggests one), task ID and task name. Press Enter to skip the task. If the behaviour before the change isn't clear from the diff, it asks what happens today.
 
-**Several commits:** say `/aktiv-git-commit do multiple commits if needed` and it splits unrelated changes into one commit each.
+**Several commits:** when your changes touch several modules or unrelated features, it proposes one commit per module and feature. Say so if you want a single commit instead.
 
 **Run it again to commit:** if it just showed you a message and nothing has changed since, running `/aktiv-git-commit` again commits that message as shown.
 
@@ -431,7 +433,7 @@ Releases one task or user story from dev to staging or production **through git 
 **Use it:** every time code goes from dev to staging or production. Never copy module folders between branches or servers.
 
 **It asks:**
-1. Repository directory. It stops if there are uncommitted changes.
+1. Repository directory. It stops if there are uncommitted changes. If you are in the middle of a merge with conflicts, it helps you resolve them file by file instead (checking the standard Odoo source for view conflicts) and lets you confirm before the merge commit.
 2. Source branch (Enter = `dev`), target branch, and the task ID(s) or user story number(s), e.g. `4521` or `US-05`.
 3. Whether the target is staging (merge only) or production (one squashed commit, rebased onto latest production, no merge commit). For production, also whether to include the project context file in that commit.
 
@@ -611,7 +613,7 @@ We are finishing the homepage design and need two decisions to complete it this 
 We will finish the homepage once we have these; an answer by Thursday keeps us on schedule.
 ```
 
-Every question has a recommended default, so silence doesn't stop the work. No field names, internal URLs, credentials or staff names go in.
+Every question has a recommended default, so silence doesn't stop the work. No field names, internal URLs, credentials, staff names, or mentions of source code, branches or deployments go in.
 
 ---
 
