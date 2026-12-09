@@ -318,9 +318,9 @@ Claude: Plan for v19: ... Proceed?
 
 #### /aktiv-module-migrate
 
-Ports a whole module to another Odoo version, for example 17.0 to 18.0 or 18.0 to 19.0, forward or backward, one version or several. It plans every change from the shared version table and the target version's real Odoo source, ports all the files, then proves the module installs on a clean database of the target version.
+Ports a whole module to another Odoo version, for example 17.0 to 18.0 or 18.0 to 19.0, forward or backward, one version or several. It checks OCA dependencies first, plans every change from the shared version table and the target version's real Odoo source, ports all the files, then proves the module installs and updates on a clean database of the target version, with the logs reviewed for warnings.
 
-**Use it:** when a client moves to a new Odoo version, or a module is needed on another version. For a single feature, use `/aktiv-module-sync`.
+**Use it:** when a client moves to a new Odoo version, or a module is needed on another version. For a single feature, use `/aktiv-module-sync`. It also starts on its own when you just ask, e.g. "migrate ak_sale_approval to 19"; it then asks only for what the request didn't say.
 
 **It asks:**
 1. Module directory, target version, and where the result goes (a new branch, Enter = the target series, or another directory). It reads the current version from `__manifest__.py`.
@@ -330,11 +330,13 @@ Ports a whole module to another Odoo version, for example 17.0 to 18.0 or 18.0 t
 
 **What happens:**
 1. Checks every dependency exists in the target version, and every model, field, view and record the module uses from them.
-2. Goes through every file with a checklist (manifest, Python, views, data, security, JS, tests) for every version in between.
-3. Shows the plan: blockers, changes by area, and the data impact on existing databases. Nothing changes until you confirm.
-4. Ports the files, changing only what the target version needs, then installs the module on a fresh database and fixes errors until it installs cleanly (runs its tests too, if it has any).
+2. Checks OCA dependencies (and theirs) on the OCA branch for the target version: available, not installable yet, missing, or with a migration pull request open. A missing one is a blocker: you choose to wait, port it ourselves, replace it or drop the feature.
+3. Goes through every file with a checklist (manifest, Python, views, data, security, JS, tests) for every version in between.
+4. Shows the plan: blockers, changes by area, and the data impact on existing databases. Nothing changes until you confirm.
+5. Ports the files, changing only what the target version needs, and puts the manifest keys in Odoo's standard order (values unchanged; a repository that already uses another order, such as OCA's, keeps it).
+6. Installs the module on a fresh database, then updates it, and reads both logs: every error and warning is traced to the module, a dependency or core Odoo. The module's own are fixed until both runs are clean; tests run too, if it has any. You get a validation table of what was found and what was fixed.
 
-**You get:** the migrated module, the install result, and a short list of what's left: data impact, dependencies still to migrate, behaviour to check by hand. It changes only the version series in the manifest (`17.0.1.4.0` → `18.0.1.4.0`), writes migration scripts only if you ask, never touches a database with real data and never pushes.
+**You get:** the migrated module, the validation result (install, update, tests, warnings left with their reason), and a short list of what's left: data impact, OCA or other dependencies still to migrate, behaviour to check by hand. It changes only the version series in the manifest (`17.0.1.4.0` → `18.0.1.4.0`), writes migration scripts only if you ask, never touches a database with real data and never pushes.
 
 **Example session:**
 ```
@@ -347,16 +349,21 @@ Claude: Found: `ak_sale_approval_custom.md`: is this the right context file? 1. 
 You:    1
 Claude: Path to the Odoo 19.0 source?
 You:    /home/odoo/odoo-versions/19
+Claude: OCA dependencies for 19.0:
+        | sale_order_type | OCA/sale-workflow | Available | - |
 Claude: Migration plan: ak_sale_approval_custom 18.0 → 19.0
         Blockers: ak_sale_approval has no 19.0 version yet → migrate it first
         Changes:
-        - Manifest: 18.0.1.4.2 → 19.0.1.4.2
+        - Manifest: 18.0.1.4.2 → 19.0.1.4.2, keys in standard order
         - Python (2 files): unique rule moved to the new constraint syntax, groups_id → group_ids
         - Data: approval email job unchanged
         Data impact: none
         1. Proceed  2. Adjust  3. Stop at the plan
 You:    (migrates ak_sale_approval first, then) 1
-Claude: (ports the files, installs on migrate_ak_sale_approval_custom_19, fixes one XPath, installs cleanly)
+Claude: (ports the files, installs and updates on migrate_ak_sale_approval_custom_19)
+        Post-migration validation: Install OK, Update OK, Tests 6 passed
+        | ERROR | module | XPath on the quotation form not found | Fixed |
+        | WARNING | module | two fields with the same label | Fixed |
 ```
 
 Then update the context file with `/aktiv-project-doc` and commit with `/aktiv-git-commit`.
