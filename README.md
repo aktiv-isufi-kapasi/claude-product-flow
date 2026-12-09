@@ -16,7 +16,7 @@ This README is the user manual: how to install, the ideas the skills share, and 
   - Finishing work: [/aktiv-project-doc](#aktiv-project-doc) · [/aktiv-git-commit](#aktiv-git-commit) · [/aktiv-git-release](#aktiv-git-release) · [/aktiv-pms-timesheet](#aktiv-pms-timesheet)
   - Discovery and specs: [/aktiv-project-scope-analysis](#aktiv-project-scope-analysis) · [/aktiv-project-user-story](#aktiv-project-user-story)
   - Odoo Online: [/aktiv-studio-module](#aktiv-studio-module)
-  - Talking to the client: [/aktiv-client-query](#aktiv-client-query)
+  - Talking to the client: [/aktiv-client-query](#aktiv-client-query) · [/aktiv-client-mom](#aktiv-client-mom)
 - [A day with the skills](#a-day-with-the-skills)
 - [Skill names](#skill-names)
 - [Contributing a skill](#contributing-a-skill)
@@ -136,6 +136,7 @@ Core compatibility: ak_sale_approval 18.0.2.3.0
 | Release a task from dev to staging or production | `/aktiv-git-release` |
 | Fill in your timesheet | `/aktiv-pms-timesheet` |
 | Ask the client for something that blocks you | `/aktiv-client-query` |
+| Send the client minutes of a call | `/aktiv-client-mom` |
 | Turn client material (SOW, spec, wireframes) into a gap analysis | `/aktiv-project-scope-analysis` |
 | Write a user story document for a customization | `/aktiv-project-user-story` |
 | Build a module for Odoo Online (no custom Python) | `/aktiv-studio-module` |
@@ -662,6 +663,35 @@ We will finish the homepage once we have these; an answer by Thursday keeps us o
 
 Every question has a recommended default, so silence doesn't stop the work. No field names, internal URLs, credentials, staff names, or mentions of source code, branches or deployments go in.
 
+#### /aktiv-client-mom
+
+Turns your call notes or a meeting transcript into a customer-ready Minutes of Meeting, as a Word file in the Aktiv template. A bundled script builds the document, so every MOM looks the same.
+
+**Use it:** after a client call, before sending the minutes.
+
+**What to give it:** notes, bullets or a transcript (Meet, Zoom, Teams, Otter, Fireflies, `.txt` / `.vtt` / `.srt` / `.docx`). If a meetings tool is connected, it can pull the call's transcript itself. It can't listen to audio or video. You can also attach an earlier MOM as a template.
+
+**It asks:** only what it can't find in your notes (client, date, attendees), then where to save (Enter = `~/Desktop/MOM_<Client>_<DDMonYYYY>.docx`) and the logo file for the header.
+
+**You get:** an A4 .docx with Meeting Details, Agenda, Discussion Summary (numbered topics, short outcome bullets), Decisions Made and Open Points (only when there is content), an Action Items table (Task | Owner, plus Due Date when any exist) and Next Meeting. In the chat it lists every `[TBC]` item and assumption, so none of them goes into the document, and it can add a two-line cover note.
+
+**Rules it follows:** never invents an owner, date or decision (those become `[TBC]`); leaves out internal chatter, pricing and opinions about the client; plain language with no technical names; no em dashes. Ask for changes in plain words ("add a decision: ...") and it rebuilds the file.
+
+**Example:**
+```
+You:    /aktiv-client-mom
+        Client: Example Trading Ltd (Anna), today, Google Meet
+        Attendees: Anna, Ravi, Meera
+        - Anna happy with approval flow demo
+        - go live with main warehouse first
+        - Ravi to send estimate for multi-level approval by Friday
+        - Meera to set up test database
+        - next call Tue 3 PM
+Claude: Save the MOM as ~/Desktop/MOM_ExampleTrading_28Oct2026.docx? (Enter for yes)
+You:    (Enter)
+Claude: Saved. TBC: due date for the test database. Assumed the next call is Tuesday, 3 November 2026, 3:00 PM.
+```
+
 ---
 
 ## A day with the skills
@@ -671,6 +701,7 @@ Every question has a recommended default, so silence doesn't stop the work. No f
 09:30  /aktiv-project-start             → load ak_sale_approval_custom, feature "discount rule", core ak_sale_approval as reference
 09:35  /aktiv-project-dev approved quotations can be confirmed after the discount is raised
                                         → 2 questions, diagnosis, fix
+10:30  /aktiv-client-mom                → minutes of the morning client call, saved as .docx
 11:00  /aktiv-client-query discount limit scope
                                         → message asking whether the limit applies per line or to the order total, sent to client
 11:10  /aktiv-project-doc               → context file updated for the new behaviour
@@ -697,7 +728,7 @@ Every skill is named `aktiv-<area>-<skill>`, so typing `/aktiv` lists them all a
 | `studio` | Odoo Online data-only modules | `module` |
 | `git` | version control | `commit`, `release` |
 | `pms` | project management system | `timesheet` |
-| `client` | messages to the client | `query` |
+| `client` | messages and documents for the client | `query`, `mom` |
 
 Earlier names (`/start`, `/doc`, `/commit` ...) and the retired `/aktiv-guide` and `/aktiv-feature-flow` were removed. The install deletes their old links automatically on the next pull.
 
