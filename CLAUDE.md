@@ -34,6 +34,7 @@ Names follow `aktiv-<area>-<skill>`; the areas are listed in the README's "Skill
 | Task | `/aktiv-market-research` | Conversational research on how other products solve a problem; always searches live, never from memory |
 | Task | `/aktiv-module-sync` | Move one feature between module versions, feature-first rather than code migration |
 | Task | `/aktiv-module-migrate` | Port a whole module to another Odoo version: dependency check, plan from the version table and target source, port every file, prove it installs on a clean database |
+| Task | `/aktiv-db-migrate` | Upgrade a Community database with OCA OpenUpgrade, one major version at a time, on a neutralised copy: edition and coverage check, plan, run, fix, before/after data checks; Enterprise goes to Odoo's upgrade service |
 | Task | `/aktiv-module-compatible` | Bring a sub-module in line with an updated core module; Breaking / Risk / Informational report |
 | Task | `/aktiv-studio-module` | Data-only module for Odoo Online (Import Module, no custom Python) |
 | Finish | `/aktiv-project-doc` | Update the module context file to current state only |

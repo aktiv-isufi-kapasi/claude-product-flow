@@ -12,7 +12,7 @@ This README is the user manual: how to install, the ideas the skills share, and 
 - [Which skill when](#which-skill-when)
 - [Skill manual](#skill-manual)
   - Starting work: [/aktiv-project-start](#aktiv-project-start) · [/aktiv-project-scaffold](#aktiv-project-scaffold)
-  - Doing a task: [/aktiv-project-dev](#aktiv-project-dev) · [/aktiv-market-research](#aktiv-market-research) · [/aktiv-module-sync](#aktiv-module-sync) · [/aktiv-module-migrate](#aktiv-module-migrate) · [/aktiv-module-compatible](#aktiv-module-compatible)
+  - Doing a task: [/aktiv-project-dev](#aktiv-project-dev) · [/aktiv-market-research](#aktiv-market-research) · [/aktiv-module-sync](#aktiv-module-sync) · [/aktiv-module-migrate](#aktiv-module-migrate) · [/aktiv-db-migrate](#aktiv-db-migrate) · [/aktiv-module-compatible](#aktiv-module-compatible)
   - Finishing work: [/aktiv-project-doc](#aktiv-project-doc) · [/aktiv-git-commit](#aktiv-git-commit) · [/aktiv-git-release](#aktiv-git-release) · [/aktiv-pms-timesheet](#aktiv-pms-timesheet)
   - Discovery and specs: [/aktiv-project-scope-analysis](#aktiv-project-scope-analysis) · [/aktiv-project-user-story](#aktiv-project-user-story)
   - Odoo Online: [/aktiv-studio-module](#aktiv-studio-module)
@@ -130,6 +130,7 @@ Core compatibility: ak_sale_approval 18.0.2.3.0
 | Agree how a feature works for the user before building it | `/aktiv-project-dev` (it shows the user journey first) |
 | Bring one feature from v18 to v19 (or any version to another) | `/aktiv-module-sync` |
 | Port a whole module to another Odoo version | `/aktiv-module-migrate` |
+| Upgrade a Community database to a newer Odoo version | `/aktiv-db-migrate` |
 | Update a sub-module after its core module changed | `/aktiv-module-compatible` |
 | Record what the module does now, after development | `/aktiv-project-doc` |
 | Write the commit message | `/aktiv-git-commit` |
@@ -153,6 +154,7 @@ Core compatibility: ak_sale_approval 18.0.2.3.0
 **`/aktiv-module-sync` vs `/aktiv-module-migrate` vs `/aktiv-module-compatible`**
 - One feature, another version of the same module: `/aktiv-module-sync`
 - The whole module, to another Odoo version: `/aktiv-module-migrate`
+- A Community database, to a newer Odoo version: `/aktiv-db-migrate` (port its custom modules with `/aktiv-module-migrate` first)
 - Core module moved on, the module that depends on it must catch up: `/aktiv-module-compatible`
 
 ---
@@ -344,6 +346,35 @@ Claude: (ports the files, installs on migrate_ak_sale_approval_custom_19, fixes 
 ```
 
 Then update the context file with `/aktiv-project-doc` and commit with `/aktiv-git-commit`.
+
+#### /aktiv-db-migrate
+
+Upgrades an Odoo **Community** database to a newer version with OCA OpenUpgrade, on a neutralised copy, one major version at a time (16.0 → 18.0 runs 16.0 → 17.0, then 17.0 → 18.0). It plans every step, runs the upgrade, fixes errors and proves the data is intact with before/after checks.
+
+**Use it:** when a Community client moves to a newer Odoo version. Enterprise databases go through Odoo's own upgrade service; the skill checks the edition first and stops if Enterprise modules are installed.
+
+**It asks:**
+1. The database (name or dump), the target version and the Odoo config file. It reads the current version from the database itself.
+2. For each step: the Odoo source of that version, the OpenUpgrade checkout (it can clone it) and the Python environment. It asks before installing `openupgradelib`.
+
+**What happens:**
+1. Backs up the original, makes a copy and neutralises it (scheduled jobs off, mail servers removed). It never runs on the live database.
+2. Checks every installed module against OpenUpgrade's coverage page for every step: covered, not covered, renamed or merged. It also checks that OCA and third-party modules have a target version, and that custom modules are ported (it points you to `/aktiv-module-migrate`).
+3. Shows the plan with blockers and waits for your OK.
+4. Records a baseline (record counts, sales and accounting totals, stock on hand), runs each step, reads the log, proposes fixes and reruns from the step's backup until it is clean, then compares the baseline.
+5. Starts Odoo on the result and checks it loads.
+
+**You get:** an upgraded, neutralised copy, a before/after table of the baseline, and a short list of what was fixed, what was uninstalled and what to check by hand. Going live stays your decision.
+
+**Example plan:**
+```
+Database upgrade plan: example_trading 16.0 → 18.0 (Community, on copy example_trading_ou_18.0)
+Steps: 16.0 → 17.0 → 18.0
+- 16.0 → 17.0: 74 modules installed; covered 70; not covered: none; renamed: 2
+- 17.0 → 18.0: 74 modules; covered 72; not covered: 1 OCA module with no 18.0 version yet
+Blockers: ak_sale_approval_custom not ported to 17.0 and 18.0 → run /aktiv-module-migrate first
+1. Proceed  2. Adjust  3. Stop at the plan
+```
 
 #### /aktiv-module-compatible
 
@@ -725,6 +756,7 @@ Every skill is named `aktiv-<area>-<skill>`, so typing `/aktiv` lists them all a
 | `project` | the module or project you're working on | `start`, `scaffold`, `dev`, `doc`, `scope-analysis`, `user-story` |
 | `market` | what other products do | `research` |
 | `module` | one module against another version or its core | `sync`, `migrate`, `compatible` |
+| `db` | a whole Odoo database | `migrate` |
 | `studio` | Odoo Online data-only modules | `module` |
 | `git` | version control | `commit`, `release` |
 | `pms` | project management system | `timesheet` |
